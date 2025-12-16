@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pip-Boy Clicker</title>
+
+<style>
+@keyframes flicker {
+    0% { opacity: 0.95; }
+    50% { opacity: 1; }
+    100% { opacity: 0.98; }
+}
+
+@keyframes vaultboy {
+    0% { transform: rotate(0deg); }
+    50% { transform: rotate(5deg); }
+    100% { transform: rotate(0deg); }
+}
+
+body {
+    background-color: black;
+    margin: 0;
+    font-family: "Courier New", monospace;
+}
+
+#pipboy {
+    color: #39ff14;
+    padding: 20px;
+    text-align: center;
+    animation: flicker 0.15s infinite;
+}
+
+h1 {
+    margin-top: 10px;
+    font-size: 26px;
+}
+
+#vaultboy {
+    font-size: 80px;
+    animation: vaultboy 1s infinite;
+}
+
+.stat {
+    font-size: 20px;
+    margin: 15px 0;
+}
+
+button {
+    background: black;
+    color: #39ff14;
+    border: 2px solid #39ff14;
+    padding: 15px;
+    margin: 10px;
+    font-size: 18px;
+    width: 90%;
+}
+
+button:active {
+    background: #39ff14;
+    color: black;
+}
+
+.scanlines {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.2),
+        rgba(0,0,0,0.2) 1px,
+        rgba(0,0,0,0.3) 2px
+    );
+    pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="pipboy">
+    <h1>PIP-BOY 3000</h1>
+
+    <div id="vaultboy">🧍‍♂️</div>
+
+    <div class="stat" id="caps">CAPS: 0</div>
+    <div class="stat" id="cpc">CAPS / TAP: 1</div>
+
+    <button onclick="scavenge()">SCAVENGE WASTELAND</button>
+    <button onclick="upgrade()">UPGRADE PIP-BOY<br>(<span id="cost">25</span> CAPS)</button>
+</div>
+
+<div class="scanlines"></div>
+
+<!-- Sound Effects -->
+<audio id="clickSound" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+<audio id="upgradeSound" src="https://actions.google.com/sounds/v1/cartoon/concussive_drum_hit.ogg"></audio>
+
+<script>
+let caps = 0;
+let capsPerClick = 1;
+let upgradeCost = 25;
+
+function scavenge() {
+    caps += capsPerClick;
+    document.getElementById("clickSound").play();
+    update();
+}
+
+function upgrade() {
+    if (caps >= upgradeCost) {
+        caps -= upgradeCost;
+        capsPerClick++;
+        upgradeCost += 20;
+        document.getElementById("upgradeSound").play();
+        update();
+    }
+}
+
+function update() {
+    document.getElementById("caps").innerText = "CAPS: " + caps;
+    document.getElementById("cpc").innerText = "CAPS / TAP: " + capsPerClick;
+    document.getElementById("cost").innerText = upgradeCost;
+}
+</script>
+
+</body>
+</html>
