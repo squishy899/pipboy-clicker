@@ -2,199 +2,197 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pip-Boy Clicker</title>
-
 <style>
-@keyframes flicker {
-    0% { opacity: 0.95; }
-    50% { opacity: 1; }
-    100% { opacity: 0.98; }
-}
-
-@keyframes vaultboy {
-    0% { transform: rotate(0deg); }
-    50% { transform: rotate(5deg); }
-    100% { transform: rotate(0deg); }
-}
-
 body {
-    background-color: black;
     margin: 0;
-    font-family: "Courier New", monospace;
-}
-
-#pipboy {
-    color: #39ff14;
-    padding: 20px;
-    text-align: center;
-    animation: flicker 0.15s infinite;
-}
-
-h1 {
-    margin-top: 10px;
-    font-size: 26px;
-}
-
-#vaultboy {
-    font-size: 80px;
-    animation: vaultboy 1s infinite;
-}
-
-.stat {
-    font-size: 20px;
-    margin: 15px 0;
-}
-
-button {
+    font-family: monospace;
     background: black;
-    color: #39ff14;
-    border: 2px solid #39ff14;
-    padding: 15px;
-    margin: 10px;
-    font-size: 18px;
-    width: 90%;
+    color: #33ff33;
+    overflow: hidden;
 }
 
-button:active {
-    background: #39ff14;
-    color: black;
-}
-
-.scanlines {
+/* Background pinup-style silhouette */
+#bg {
     position: fixed;
     width: 100%;
     height: 100%;
-    background: repeating-linear-gradient(
-        to bottom,
-        rgba(0,0,0,0.2),
-        rgba(0,0,0,0.2) 1px,
-        rgba(0,0,0,0.3) 2px
-    );
-    pointer-events: none;
+    background:
+        radial-gradient(circle at center, rgba(0,255,0,0.08), transparent 60%),
+        url('https://upload.wikimedia.org/wikipedia/commons/3/3f/Pin-up_style_silhouette.png');
+    background-size: cover;
+    opacity: 0.15;
+    filter: grayscale(100%) contrast(120%);
+    z-index: 0;
+}
+
+#game {
+    position: relative;
+    z-index: 1;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    text-shadow: 0 0 10px #33ff33;
+}
+
+#caps {
+    font-size: 28px;
+    text-align: center;
+    margin: 20px;
+}
+
+#tap {
+    display: block;
+    margin: 20px auto;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffcc00, #b8860b);
+    border: 3px solid #33ff33;
+    font-size: 40px;
+    cursor: pointer;
+    box-shadow: 0 0 20px #33ff33;
+}
+
+#tap:active {
+    transform: scale(0.95);
+}
+
+.shop {
+    max-width: 500px;
+    margin: auto;
+}
+
+.upgrade {
+    border: 1px solid #33ff33;
+    padding: 10px;
+    margin: 10px 0;
+    display: flex;
+    justify-content: space-between;
+}
+
+button.buy {
+    background: black;
+    color: #33ff33;
+    border: 1px solid #33ff33;
+    cursor: pointer;
+}
+
+button.buy:hover {
+    background: #33ff33;
+    color: black;
 }
 </style>
 </head>
-
 <body>
 
-<div id="pipboy">
-    <h1>PIP-BOY 3000</h1>
+<div id="bg"></div>
 
-    <div id="vaultboy">🧍‍♂️</div>
+<div id="game">
+    <h1>VAULT-TEC TERMINAL // CAPS SYSTEM</h1>
 
-    <div class="stat" id="caps">CAPS: 0</div>
-    <div class="stat" id="cpc">CAPS / TAP: 1</div>
+    <div id="caps">Caps: 0</div>
 
-    <button onclick="scavenge()">SCAVENGE WASTELAND</button>
-    <button onclick="upgrade()">UPGRADE PIP-BOY<br>(<span id="cost">25</span> CAPS)</button>
+    <button id="tap">🧢</button>
+
+    <div class="shop">
+
+        <div class="upgrade">
+            <span>Click Power (+1)</span>
+            <span id="clickCost">10</span>
+            <button class="buy" onclick="buyClick()">BUY</button>
+        </div>
+
+        <div class="upgrade">
+            <span>Scavenger (+1/sec)</span>
+            <span id="scavCost">25</span>
+            <button class="buy" onclick="buyScav()">BUY</button>
+        </div>
+
+        <div class="upgrade">
+            <span>Multiplier (x1.5)</span>
+            <span id="multCost">100</span>
+            <button class="buy" onclick="buyMult()">BUY</button>
+        </div>
+
+    </div>
 </div>
 
-<div class="scanlines"></div>
-
-<!-- Sound Effects -->
-<audio id="clickSound" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
-<audio id="upgradeSound" src="https://actions.google.com/sounds/v1/cartoon/concussive_drum_hit.ogg"></audio>
-
-<script>
-let caps = 0;
-let capsPerClick = 1;
-let upgradeCost = 25;
-
-function scavenge() {
-    caps += capsPerClick;
-    document.getElementById("clickSound").play();
-    update();
-}
-
-function upgrade() {
-    if (caps >= upgradeCost) {
-        caps -= upgradeCost;
-        capsPerClick++;
-        upgradeCost += 20;
-        document.getElementById("upgradeSound").play();
-        update();
-    }
-}
-
-function update() {
-    document.getElementById("caps").innerText = "CAPS: " + caps;
-    document.getElementById("cpc").innerText = "CAPS / TAP: " + capsPerClick;
-    document.getElementById("cost").innerText = upgradeCost;
-}
 <script>
 let caps = 0;
 
-let capsPerClick = 1;
-let upgradeCost = 25;
-
+let clickPower = 1;
 let scavengers = 0;
-let scavengerCost = 50;
+let multiplier = 1;
 
-function scavenge() {
-    caps += capsPerClick;
+let clickCost = 10;
+let scavCost = 25;
+let multCost = 100;
 
-    document.getElementById("clickSound").currentTime = 0;
-    document.getElementById("clickSound").play();
-
-    update();
-}
-
-function upgrade() {
-    if (caps >= upgradeCost) {
-
-        caps -= upgradeCost;
-        capsPerClick++;
-
-        upgradeCost = Math.floor(upgradeCost * 1.5);
-
-        document.getElementById("upgradeSound").currentTime = 0;
-        document.getElementById("upgradeSound").play();
-
-        update();
-    }
-}
-
-function buyScavenger() {
-
-    if (caps >= scavengerCost) {
-
-        caps -= scavengerCost;
-
-        scavengers++;
-
-        scavengerCost = Math.floor(scavengerCost * 1.7);
-
-        update();
-    }
+// Load save
+if (localStorage.getItem("pipSave")) {
+    let data = JSON.parse(localStorage.getItem("pipSave"));
+    caps = data.caps;
+    clickPower = data.clickPower;
+    scavengers = data.scavengers;
+    multiplier = data.multiplier;
+    clickCost = data.clickCost;
+    scavCost = data.scavCost;
+    multCost = data.multCost;
 }
 
 function update() {
+    document.getElementById("caps").innerText = "Caps: " + Math.floor(caps);
+    document.getElementById("clickCost").innerText = clickCost;
+    document.getElementById("scavCost").innerText = scavCost;
+    document.getElementById("multCost").innerText = multCost;
 
-    document.getElementById("caps").innerText =
-        "CAPS: " + Math.floor(caps);
-
-    document.getElementById("cpc").innerText =
-        "CAPS / TAP: " + capsPerClick;
-
-    document.getElementById("cost").innerText =
-        upgradeCost;
-
-    document.getElementById("scavengers").innerText =
-        "SCAVENGERS: " + scavengers;
-
-    document.getElementById("scavengerCost").innerText =
-        scavengerCost;
+    localStorage.setItem("pipSave", JSON.stringify({
+        caps, clickPower, scavengers, multiplier,
+        clickCost, scavCost, multCost
+    }));
 }
 
-/* Passive income every second */
-setInterval(() => {
-
-    caps += scavengers;
-
+document.getElementById("tap").onclick = function() {
+    caps += clickPower * multiplier;
     update();
+};
 
+// Passive income
+setInterval(() => {
+    caps += scavengers * multiplier;
+    update();
 }, 1000);
+
+// Upgrades
+function buyClick() {
+    if (caps >= clickCost) {
+        caps -= clickCost;
+        clickPower++;
+        clickCost = Math.floor(clickCost * 1.6);
+        update();
+    }
+}
+
+function buyScav() {
+    if (caps >= scavCost) {
+        caps -= scavCost;
+        scavengers++;
+        scavCost = Math.floor(scavCost * 1.7);
+        update();
+    }
+}
+
+function buyMult() {
+    if (caps >= multCost) {
+        caps -= multCost;
+        multiplier += 0.5;
+        multCost = Math.floor(multCost * 2.2);
+        update();
+    }
+}
 
 update();
 </script>
