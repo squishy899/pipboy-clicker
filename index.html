@@ -2,67 +2,89 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Pip-Boy Clicker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Pip-Boy Caps Clicker</title>
+
 <style>
 body {
     margin: 0;
     font-family: monospace;
     background: black;
     color: #33ff33;
-    overflow: hidden;
+    overflow-x: hidden;
+    touch-action: manipulation;
 }
 
-/* Background pinup-style silhouette */
+/* Subtle Fallout terminal glow */
+body::before {
+    content: "";
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, rgba(0,255,0,0.08), transparent 70%);
+    z-index: 0;
+}
+
+/* Background silhouette layer */
 #bg {
     position: fixed;
     width: 100%;
     height: 100%;
     background:
-        radial-gradient(circle at center, rgba(0,255,0,0.08), transparent 60%),
-        url('https://upload.wikimedia.org/wikipedia/commons/3/3f/Pin-up_style_silhouette.png');
-    background-size: cover;
-    opacity: 0.15;
-    filter: grayscale(100%) contrast(120%);
+        radial-gradient(circle at center, rgba(0,255,0,0.05), transparent 60%);
+    opacity: 0.2;
     z-index: 0;
 }
 
 #game {
     position: relative;
     z-index: 1;
-    padding: 20px;
+    padding: 12px;
+    max-width: 600px;
+    margin: auto;
 }
 
 h1 {
     text-align: center;
-    text-shadow: 0 0 10px #33ff33;
+    font-size: 18px;
+    text-shadow: 0 0 8px #33ff33;
 }
 
+/* Caps display */
 #caps {
-    font-size: 28px;
     text-align: center;
-    margin: 20px;
+    font-size: 26px;
+    margin: 15px 0;
 }
 
+/* BIG mobile-friendly tap button */
 #tap {
-    display: block;
-    margin: 20px auto;
-    width: 120px;
-    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 160px;
+    height: 160px;
+    margin: 15px auto;
+
     border-radius: 50%;
-    background: radial-gradient(circle, #ffcc00, #b8860b);
     border: 3px solid #33ff33;
-    font-size: 40px;
-    cursor: pointer;
-    box-shadow: 0 0 20px #33ff33;
+
+    background: radial-gradient(circle at 30% 30%, #ffdd55, #b87333 70%, #5a3a1a);
+    box-shadow: 0 0 25px #33ff33;
+
+    font-size: 48px;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
 #tap:active {
-    transform: scale(0.95);
+    transform: scale(0.92);
 }
 
+/* Shop layout */
 .shop {
-    max-width: 500px;
-    margin: auto;
+    margin-top: 20px;
 }
 
 .upgrade {
@@ -71,21 +93,25 @@ h1 {
     margin: 10px 0;
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
 }
 
 button.buy {
     background: black;
     color: #33ff33;
     border: 1px solid #33ff33;
-    cursor: pointer;
+    padding: 8px 10px;
+    font-size: 12px;
 }
 
-button.buy:hover {
+button.buy:active {
     background: #33ff33;
     color: black;
 }
 </style>
 </head>
+
 <body>
 
 <div id="bg"></div>
@@ -95,24 +121,25 @@ button.buy:hover {
 
     <div id="caps">Caps: 0</div>
 
-    <button id="tap">🧢</button>
+    <!-- Bottle cap tap button -->
+    <div id="tap">🟡</div>
 
     <div class="shop">
 
         <div class="upgrade">
-            <span>Click Power (+1)</span>
+            <span>Click Power</span>
             <span id="clickCost">10</span>
             <button class="buy" onclick="buyClick()">BUY</button>
         </div>
 
         <div class="upgrade">
-            <span>Scavenger (+1/sec)</span>
+            <span>Scavengers / sec</span>
             <span id="scavCost">25</span>
             <button class="buy" onclick="buyScav()">BUY</button>
         </div>
 
         <div class="upgrade">
-            <span>Multiplier (x1.5)</span>
+            <span>Multiplier</span>
             <span id="multCost">100</span>
             <button class="buy" onclick="buyMult()">BUY</button>
         </div>
@@ -122,7 +149,6 @@ button.buy:hover {
 
 <script>
 let caps = 0;
-
 let clickPower = 1;
 let scavengers = 0;
 let multiplier = 1;
@@ -132,15 +158,18 @@ let scavCost = 25;
 let multCost = 100;
 
 // Load save
-if (localStorage.getItem("pipSave")) {
-    let data = JSON.parse(localStorage.getItem("pipSave"));
-    caps = data.caps;
-    clickPower = data.clickPower;
-    scavengers = data.scavengers;
-    multiplier = data.multiplier;
-    clickCost = data.clickCost;
-    scavCost = data.scavCost;
-    multCost = data.multCost;
+const save = localStorage.getItem("pip_save");
+if (save) {
+    const d = JSON.parse(save);
+    Object.assign({caps, clickPower, scavengers, multiplier, clickCost, scavCost, multCost}, d);
+
+    caps = d.caps;
+    clickPower = d.clickPower;
+    scavengers = d.scavengers;
+    multiplier = d.multiplier;
+    clickCost = d.clickCost;
+    scavCost = d.scavCost;
+    multCost = d.multCost;
 }
 
 function update() {
@@ -149,29 +178,33 @@ function update() {
     document.getElementById("scavCost").innerText = scavCost;
     document.getElementById("multCost").innerText = multCost;
 
-    localStorage.setItem("pipSave", JSON.stringify({
+    localStorage.setItem("pip_save", JSON.stringify({
         caps, clickPower, scavengers, multiplier,
         clickCost, scavCost, multCost
     }));
 }
 
-document.getElementById("tap").onclick = function() {
+/* TAP INPUT (mobile optimized) */
+document.getElementById("tap").addEventListener("touchstart", addCaps);
+document.getElementById("tap").addEventListener("click", addCaps);
+
+function addCaps() {
     caps += clickPower * multiplier;
     update();
-};
+}
 
-// Passive income
+/* passive income */
 setInterval(() => {
     caps += scavengers * multiplier;
     update();
 }, 1000);
 
-// Upgrades
+/* upgrades */
 function buyClick() {
     if (caps >= clickCost) {
         caps -= clickCost;
         clickPower++;
-        clickCost = Math.floor(clickCost * 1.6);
+        clickCost = Math.floor(clickCost * 1.55);
         update();
     }
 }
@@ -180,7 +213,7 @@ function buyScav() {
     if (caps >= scavCost) {
         caps -= scavCost;
         scavengers++;
-        scavCost = Math.floor(scavCost * 1.7);
+        scavCost = Math.floor(scavCost * 1.65);
         update();
     }
 }
@@ -189,7 +222,7 @@ function buyMult() {
     if (caps >= multCost) {
         caps -= multCost;
         multiplier += 0.5;
-        multCost = Math.floor(multCost * 2.2);
+        multCost = Math.floor(multCost * 2.1);
         update();
     }
 }
