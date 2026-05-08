@@ -122,6 +122,81 @@ function update() {
     document.getElementById("cpc").innerText = "CAPS / TAP: " + capsPerClick;
     document.getElementById("cost").innerText = upgradeCost;
 }
+<script>
+let caps = 0;
+
+let capsPerClick = 1;
+let upgradeCost = 25;
+
+let scavengers = 0;
+let scavengerCost = 50;
+
+function scavenge() {
+    caps += capsPerClick;
+
+    document.getElementById("clickSound").currentTime = 0;
+    document.getElementById("clickSound").play();
+
+    update();
+}
+
+function upgrade() {
+    if (caps >= upgradeCost) {
+
+        caps -= upgradeCost;
+        capsPerClick++;
+
+        upgradeCost = Math.floor(upgradeCost * 1.5);
+
+        document.getElementById("upgradeSound").currentTime = 0;
+        document.getElementById("upgradeSound").play();
+
+        update();
+    }
+}
+
+function buyScavenger() {
+
+    if (caps >= scavengerCost) {
+
+        caps -= scavengerCost;
+
+        scavengers++;
+
+        scavengerCost = Math.floor(scavengerCost * 1.7);
+
+        update();
+    }
+}
+
+function update() {
+
+    document.getElementById("caps").innerText =
+        "CAPS: " + Math.floor(caps);
+
+    document.getElementById("cpc").innerText =
+        "CAPS / TAP: " + capsPerClick;
+
+    document.getElementById("cost").innerText =
+        upgradeCost;
+
+    document.getElementById("scavengers").innerText =
+        "SCAVENGERS: " + scavengers;
+
+    document.getElementById("scavengerCost").innerText =
+        scavengerCost;
+}
+
+/* Passive income every second */
+setInterval(() => {
+
+    caps += scavengers;
+
+    update();
+
+}, 1000);
+
+update();
 </script>
 
 </body>
